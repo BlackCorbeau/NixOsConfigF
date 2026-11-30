@@ -247,10 +247,16 @@ in {
     greetd.fprintAuth = true;
     polkit-1.fprintAuth = true;
     sudo.fprintAuth = true;
-    login.fprintAuth = true;
 
-    # hyprlock uses its own D-Bus fingerprint implementation; do not create
-    # a PAM service for it to avoid conflicts with pam_fprintd.
+    # Noctalia authenticates the lock screen through the `login` PAM stack but
+    # drives the fingerprint reader itself over fprintd's D-Bus API. If
+    # pam_fprintd is also in this stack, password unlock waits for a fingerprint
+    # scan and both methods compete for the sensor. Keep `login` password-only;
+    # fingerprint unlock is handled by [lockscreen].fingerprint in Noctalia.
+    login.fprintAuth = false;
+
+    # hyprlock is disabled; Noctalia handles the lock screen without a PAM
+    # service of its own, so pam_fprintd must not be added here.
     hyprlock = {};
   };
 

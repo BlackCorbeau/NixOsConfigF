@@ -110,6 +110,9 @@ in {
   programs.noctalia.settings = {
     lockscreen = {
       enabled = true;
+      # Noctalia claims the fprintd device itself for the lock screen.
+      # pam_fprintd must stay out of the `login` PAM stack, otherwise password
+      # unlock also waits for a fingerprint scan and both methods conflict.
       fingerprint = true;
       lock_before_suspend = true;
       allow_empty_password = false;
