@@ -11,6 +11,7 @@
     ./host/printing.nix
     ./host/zapret-config.nix
     ./host/network.nix
+    ./host/ygg.nix
     #./host/ai-agent.nix
   ];
 
