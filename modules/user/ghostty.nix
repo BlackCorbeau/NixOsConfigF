@@ -13,6 +13,7 @@ in {
     package = ghosttyWithGL;
 
     settings = {
+      window-decoration = "none";
       confirm-close-surface = false;
       copy-on-select = false;
       title-report = true;

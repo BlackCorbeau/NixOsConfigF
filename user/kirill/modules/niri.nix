@@ -333,6 +333,10 @@ in {
     startupExtra = ''
       spawn-at-startup "noctalia"
     '';
+
+    extra = ''
+      prefer-no-csd
+    '';
   };
 
   home.packages = [ wallpaper_changer ];
