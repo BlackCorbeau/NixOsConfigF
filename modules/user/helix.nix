@@ -1,21 +1,20 @@
 { inputs, pkgs, lib, config, ... }: let
   # glibc >= 2.44 defines bsearch() as a C23 const-generic macro, which clashes
-  # with the copy vendored by some tree-sitter grammars (tree-sitter-perl).
-  # Drop the vendored implementation, same as nixpkgs does for upstream helix.
-  patchedStdenv = pkgs.stdenv // {
-    mkDerivation = args: pkgs.stdenv.mkDerivation (args // {
-      postPatch = (args.postPatch or "") + ''
-        if [ -e src/bsearch.c ]; then
-          rm src/bsearch.c
-          substituteInPlace src/tsp_unicode.h \
-            --replace-fail '#include "bsearch.c"' ""
-        fi
+  # with the copy vendored by the pinned tree-sitter-perl grammar. Drop the
+  # vendored implementation, same as nixpkgs does for upstream helix.
+  # https://github.com/tree-sitter-perl/tree-sitter-perl/pull/220
+  perlGrammarOverlay = final: prev: {
+    perl = prev.perl.overrideAttrs {
+      postPatch = ''
+        rm src/bsearch.c
+        substituteInPlace src/tsp_unicode.h \
+          --replace-fail '#include "bsearch.c"' ""
       '';
-    });
+    };
   };
 
   helixGrammars = pkgs.callPackage "${inputs.helix-steel}/grammars.nix" {
-    stdenv = patchedStdenv;
+    grammarOverlays = [ perlGrammarOverlay ];
   };
 
   helixSteel =
