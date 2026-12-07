@@ -9,10 +9,21 @@ let
   # Keep the previous behaviour where each fresh graphical session starts
   # locked. Niri brings up graphical-session.target; this service waits for
   # Noctalia's IPC before asking it to lock.
+  #
+  # A per-session flag prevents re-locking on nixos-rebuild/Home Manager
+  # switches, where user services can be restarted even though the graphical
+  # session is still the same.
   lockOnStart = pkgs.writeShellScript "noctalia-lock-on-start" ''
+    flag="''${XDG_RUNTIME_DIR:-/tmp}/noctalia-locked-on-start-$UID"
+    if [ -e "$flag" ]; then
+      exit 0
+    fi
+
     for _ in $(${seq} 1 150); do
       if ${noctalia} msg status >/dev/null 2>&1; then
-        exec ${noctalia} msg session lock
+        ${noctalia} msg session lock
+        : > "$flag"
+        exit 0
       fi
       ${sleep} 0.2
     done
@@ -102,6 +113,7 @@ in {
     };
     Service = {
       Type = "oneshot";
+      RemainAfterExit = true;
       ExecStart = "${lockOnStart}";
     };
     Install.WantedBy = [ "graphical-session.target" ];
